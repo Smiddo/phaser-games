@@ -12,6 +12,7 @@ import { Player } from "../Player/Player";
 import { Shop } from "../Shop/Shop";
 import { ShopBuffDebuff } from "../Shop/ShopBuffsDebuffs";
 import { GameStatistics } from "./GameStatistics";
+import { useState } from "react";
 
 const phase = ["shop", "fight"] as const;
 export type Phase = (typeof phase)[number];
@@ -24,6 +25,7 @@ export class Game {
   enemy: Enemy;
   message!: GameMessage;
   endShopButton!: Phaser.GameObjects.Container;
+  rerollButton!: Phaser.GameObjects.Container;
   round: number;
   context: IEffectContext;
   shopBuffs: ShopBuffDebuff;
@@ -52,7 +54,9 @@ export class Game {
       shopBuffs: this.shopBuffs,
       statistics: this.statistics,
     };
+
     this.createEndShopButton(scene);
+    this.createRerollButton();
     this.registerListeners(this.context);
     this.startShop();
   }
@@ -70,7 +74,7 @@ export class Game {
     this.endShopButton.setVisible(true);
     this.shop.clearShop();
     this.shop.fillShop(this.player.getTier(), this.shopBuffs, this.context);
-    this.player.addResource(2);
+    this.player.addResource(this.player.getTier());
   }
   startFight() {
     this.changePhase("fight");
@@ -114,6 +118,47 @@ export class Game {
         scene.game.canvas.height / 2 - rect.height / 2,
       );
     this.endShopButton = endShopContainer;
+  }
+
+  createRerollButton() {
+    const playerResource = this.player.getResource();
+    const container = this.scene.add.container(0, 0);
+    const rect = this.scene.add
+      .rectangle(0, 0, 100, 50)
+      .setStrokeStyle(2, 0xffffff)
+      .setOrigin(0.5)
+      .setRounded(35);
+    rect.setInteractive(
+      new Phaser.Geom.Rectangle(0, 0, rect.width, rect.height),
+      Phaser.Geom.Rectangle.Contains,
+    );
+    rect.on("pointerover", () => {
+      rect.setFillStyle(0xffffff, 0.5);
+      text.setStyle({ ...text.style, color: "black" });
+    });
+    rect.on("pointerout", () => {
+      rect.setFillStyle(0xffffff, 0);
+      text.setStyle({ ...text.style, color: "white" });
+    });
+    rect.on("pointerdown", () => {
+      if (this.player.getResource() < 1) return;
+      this.shop.clearShop();
+      this.shop.fillShop(this.player.getTier(), this.shopBuffs, this.context);
+      this.player.addResource(-1);
+      text.setAlpha(this.player.getResource() < 1 ? 0.3 : 1);
+    });
+    const text = this.scene.add
+      .text(0, 0, "Reroll", { fontSize: 18, fontStyle: "bold" })
+      .setOrigin(0.5)
+      .setAlpha(playerResource < 1 ? 0.3 : 1);
+
+    container
+      .add([rect, text])
+      .setPosition(
+        this.scene.game.canvas.width - rect.width / 2 - config.boardPadding,
+        this.scene.game.canvas.height / 2 - rect.height / 2 - 150,
+      );
+    this.rerollButton = container;
   }
 
   async playFight() {
