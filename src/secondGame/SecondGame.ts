@@ -203,7 +203,7 @@ export class SecondGameScene extends Phaser.Scene {
     const rect = this.add
       .rectangle(0, 0, width, height, 0x10141c)
       .setOrigin(0, 0);
-    rect.setStrokeStyle(2, 0xffe200);
+    rect.setStrokeStyle(2, this.ballCount < hitPoints ? 0xc70000 : 0xffe200);
 
     const score = 20;
     const text = this.add
@@ -227,6 +227,10 @@ export class SecondGameScene extends Phaser.Scene {
       damage: () => {
         hitPoints--;
         text.text = String(hitPoints);
+        rect.setStrokeStyle(
+          2,
+          hitPoints > this.ballCount ? 0xc70000 : 0xffe200,
+        );
         if (hitPoints <= 0) {
           rect.destroy();
           text.destroy();
@@ -236,6 +240,31 @@ export class SecondGameScene extends Phaser.Scene {
           GameEvents.dispatchEvent(
             new CustomEvent("scoreChanged", { detail: this.score }),
           );
+        } else {
+          const from = Phaser.Display.Color.IntegerToColor(rect.fillColor);
+          const to = Phaser.Display.Color.IntegerToColor(0xff0000);
+
+          this.tweens.addCounter({
+            from: 0,
+            to: 100,
+            duration: 20,
+            yoyo: true,
+            onUpdate: (tween) => {
+              const color = Phaser.Display.Color.Interpolate.ColorWithColor(
+                from,
+                to,
+                100,
+                tween.getValue()!,
+              );
+
+              rect.setFillStyle(
+                Phaser.Display.Color.GetColor(color.r, color.g, color.b),
+              );
+            },
+            onComplete: () => {
+              rect.fillColor = 0x10141c;
+            },
+          });
         }
       },
     };
