@@ -72,6 +72,7 @@ export class Game {
     this.enemy.update(this.context);
     this.enemy.hide();
     this.endShopButton.setVisible(true);
+    this.rerollButton.setVisible(true);
     this.shop.clearShop();
     this.shop.fillShop(this.player.getTier(), this.shopBuffs, this.context);
     this.player.addResource(this.player.getTier());
@@ -81,6 +82,7 @@ export class Game {
     this.shop.hide();
     this.enemy.show();
     this.endShopButton.setVisible(false);
+    this.rerollButton.setVisible(false);
     this.playFight();
   }
 
