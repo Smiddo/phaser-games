@@ -14,7 +14,7 @@ export class EmpoweredGainPerKeywordTriggered implements IEffect {
     return "Empowered";
   }
   getDescription(): string {
-    return `Has +${this.value} health for each ${this.keyword} triggered this game when bought.`;
+    return `Has +${this.value} ${this.buffType} for each ${this.keyword} triggered this game when bought.`;
   }
   onShopSpawn(owner: Card, context: IEffectContext): void {
     if (this.buffType === "health")

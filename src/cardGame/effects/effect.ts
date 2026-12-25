@@ -53,8 +53,8 @@ export interface IEffect {
     target: IDamageable,
     context?: IEffectContext,
   ): void;
-  beforeDeath?(owner: Card, target: IDamageable): void;
-  afterDeath?(owner: Card, context: IEffectContext, target?: IDamageable): void;
+  beforeDeath?(owner: Card, source?: Card): void;
+  afterDeath?(owner: Card, context: IEffectContext, source?: Card): void;
   onAttackStart?(owner: Card, context: IEffectContext): void;
   afterSurvive?(owner: Card, context: IEffectContext): void;
   onShopSpawn?(owner: Card, context: IEffectContext): void;

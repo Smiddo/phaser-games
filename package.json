@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test:cardgame": "node --test tests/cardGame.test.mjs",
+    "simulate:cardgame": "node Scripts/cardgame/simulate.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },

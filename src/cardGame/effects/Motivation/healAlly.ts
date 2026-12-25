@@ -1,6 +1,7 @@
 import { Card } from "../../Card";
 import { CardGameEvents } from "../../Game/CardGame";
 import { HealTarget, IEffect, IEffectContext, Keyword } from "../effect";
+import type { IHealable } from "../../combat/Healable";
 
 export class HealAlly implements IEffect {
   private keyword: Keyword = "Motivation";
@@ -30,21 +31,14 @@ export class HealAlly implements IEffect {
   }
 
   onAttackStart(owner: Card, context: IEffectContext): void {
+    let target: IHealable = this.healTarget === "player" ? context.player : owner;
     if (this.healTarget === "targetAlly") {
-      const cards = context.player
-        .getCardViews()
-        ?.map((v) => v?.getCard())
-        .filter(Boolean);
-      const card = cards[Phaser.Math.Between(0, cards.length - 1)];
-      if (!card) throw new Error("no cardview found");
-      card;
-      card.heal(this.healValue);
-    } else if (this.healTarget === "self") {
-      owner.heal(this.healValue);
-    } else if (this.healTarget === "player") {
-      context.player.heal(this.healValue);
+      const allies = context.player.getCardViews();
+      if (!allies.length) return;
+      target = allies[Phaser.Math.Between(0, allies.length - 1)].getCard();
     }
 
+    target.heal(this.healValue, owner, this.keyword);
     CardGameEvents.emit("effectTriggered", {
       source: owner,
       keyword: this.keyword,

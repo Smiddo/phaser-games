@@ -1,10 +1,9 @@
 import { Board } from "./Board";
 import { Card } from "./Card";
-import { CardGameEvents, CardGameScene } from "./Game/CardGame";
+import { CardGameScene } from "./Game/CardGame";
 import { enemies, createEnemy } from "./Cards/minions";
 import { CardView } from "./CardView";
 import { config } from "./config";
-import { GameStatistics } from "./Game/GameStatistics";
 import { IEffectContext } from "./effects/effect";
 
 export class Enemy extends Board {
@@ -55,14 +54,13 @@ export class Enemy extends Board {
   }
 
   update(context: IEffectContext) {
-    if (!this.bosses.length || !this.currentView) {
-      CardGameEvents.emit("gameMessage", "You won!");
-      console.log("you beat all enemies");
-      return;
-    }
-    if (!this.getCardViews().length) {
+    if (this.currentView.getCard().isDead() && this.bosses.length > 0) {
       this.createEnemy(context);
     }
     this.updateText();
+  }
+
+  isDefeated() {
+    return this.bosses.length === 0 && this.currentView.getCard().isDead();
   }
 }

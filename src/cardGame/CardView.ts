@@ -14,6 +14,8 @@ export class CardView {
   private costContainer!: Phaser.GameObjects.Container;
   private valueContainer!: Phaser.GameObjects.Container;
   private damageOverlay!: Phaser.GameObjects.Rectangle;
+  private sellOverlay!: Phaser.GameObjects.Container;
+  private attackTween?: Phaser.Tweens.Tween;
   private boardSlot: BoardSlot;
   private scene: CardGameScene;
   constructor(card: Card, scene: CardGameScene, slot: BoardSlot) {
@@ -31,11 +33,7 @@ export class CardView {
   }
 
   update() {
-    if (this.card.isDead()) {
-      this.boardSlot.removeCardView();
-      this.destroy();
-      return;
-    }
+    if (this.card.isDead()) return;
     this.attackText.text = String(this.card.getAttack());
     this.healthText.text = String(this.card.getHealth());
     this.costContainer.setVisible(
@@ -47,6 +45,8 @@ export class CardView {
   }
 
   destroy(playTween: boolean = true) {
+    this.stopAttack();
+    this.cardContainer.disableInteractive();
     if (!playTween) {
       this.cardContainer.destroy();
       return;
@@ -64,6 +64,10 @@ export class CardView {
 
   getPosition() {
     return { x: this.cardContainer.x, y: this.cardContainer.y };
+  }
+  getCenter() {
+    const { x, y } = this.getPosition();
+    return { x: x + this.width / 2, y: y + this.height / 2 };
   }
   getCard() {
     return this.card;
@@ -99,6 +103,14 @@ export class CardView {
     this.scene.input.setDraggable(this.cardContainer, bool);
   }
 
+  showSellPreview(active: boolean) {
+    this.sellOverlay.setVisible(active);
+  }
+
+  stopAttack() {
+    this.attackTween?.stop();
+  }
+
   animateDamage() {
     this.damageOverlay.setVisible(true).setAlpha(0);
     this.scene.tweens.add({
@@ -117,9 +129,13 @@ export class CardView {
     onAttackStart: () => void,
     onImpact: () => void,
   ) {
-    return new Promise((res) => {
+    return new Promise<void>((resolve) => {
       let attackStartTriggered = false;
-      this.scene.tweens.add({
+      const finish = () => {
+        this.attackTween = undefined;
+        resolve();
+      };
+      this.attackTween = this.scene.tweens.add({
         targets: this.cardContainer,
         x: targetPosition.x,
         y: targetPosition.y,
@@ -137,7 +153,8 @@ export class CardView {
             onImpact();
           }
         },
-        onComplete: () => res("done"),
+        onComplete: finish,
+        onStop: finish,
       });
     });
   }
@@ -267,13 +284,32 @@ export class CardView {
       statsContainer,
     ]);
 
+    const sellBackground = this.scene.add
+      .rectangle(0, 0, this.width, this.height, 0x40300e, 0.94)
+      .setOrigin(0, 0)
+      .setRounded(15)
+      .setStrokeStyle(3, 0xffd76b);
+    const sellGold = this.scene.add
+      .text(this.width / 2, this.height / 2, `+${this.card.getValue()} Gold`, {
+        fontSize: 24,
+        color: "#ffe092",
+      })
+      .setOrigin(0.5);
+    this.sellOverlay = this.scene.add
+      .container(0, 0, [sellBackground, sellGold])
+      .setVisible(false);
+    cardContainer.add(this.sellOverlay);
+
     cardContainer
       .setInteractive(
         new Phaser.Geom.Rectangle(0, 0, this.width, this.height),
         Phaser.Geom.Rectangle.Contains,
       )
       .setDepth(config.DEPTH.CARD);
-    this.scene.input.setDraggable(cardContainer, true);
+    this.scene.input.setDraggable(
+      cardContainer,
+      this.boardSlot.getBoard().getBoardType() !== "enemy",
+    );
 
     cardContainer.setData("cardView", this);
     this.cardContainer = cardContainer;

@@ -6,7 +6,7 @@ export class GameMessage {
   messageText: Phaser.GameObjects.Text;
   private container: Phaser.GameObjects.Container;
   private scene: CardGameScene;
-  private timeout?: number;
+  private timeout?: Phaser.Time.TimerEvent;
   constructor(scene: CardGameScene) {
     this.scene = scene;
     this.container = this.createContainer();
@@ -26,13 +26,13 @@ export class GameMessage {
   }
   show() {
     this.messageText.setVisible(true);
-    this.timeout = window.setTimeout(() => {
+    this.timeout = this.scene.time.delayedCall(2000, () => {
       this.messageText.setVisible(false);
-    }, 2000);
+    });
   }
 
   throwErrorText(text: string) {
-    clearTimeout(this.timeout);
+    this.timeout?.remove();
     this.setText(text);
     this.show();
   }

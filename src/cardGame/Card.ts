@@ -12,6 +12,8 @@ export class Card implements IDamageable, IAttacker, IHealable {
   private name: string;
   private attack: number;
   private health: number;
+  private dead = false;
+  private resolvingDeath = false;
   private description: string | undefined;
   private imageKey: string;
   readonly effects: IEffect[] = [];
@@ -35,6 +37,7 @@ export class Card implements IDamageable, IAttacker, IHealable {
     this.name = name;
     this.attack = attack;
     this.health = health;
+    this.dead = health <= 0;
     this.description = description;
     this.imageKey = imageKey;
     this.type = type;
@@ -49,29 +52,50 @@ export class Card implements IDamageable, IAttacker, IHealable {
   }
 
   attackTarget(target: IDamageable, context: IEffectContext) {
+    if (this.dead) return;
     this.effects.forEach((effect) =>
       effect.beforeAttack?.(this, target, context),
     );
+    if (this.dead) return;
+    const defender = isAttacker(target) ? target : undefined;
+    const retaliation = defender?.getAttack();
     target.takeDamage(this.attack, this);
-    if (isAttacker(target)) this.takeDamage(target.getAttack(), target);
-    this.effects.forEach((effect) =>
-      effect.afterAttack?.(this, target, context),
-    );
+    if (defender && retaliation !== undefined) {
+      this.takeDamage(retaliation, defender);
+    }
+    for (const effect of this.effects) {
+      if (this.dead) break;
+      effect.afterAttack?.(this, target, context);
+    }
   }
   takeDamage(amount: number, source: IAttacker) {
-    this.health -= amount;
-    if (this.health <= 0) this.die();
+    if (this.dead) return;
+    this.changeHealth(-amount, source instanceof Card ? source : undefined);
     CardGameEvents.emit("takeDamage", {
       source: source,
       target: this,
       amount: amount,
-      killingBlow: this.health <= 0,
+      killingBlow: this.dead,
     });
   }
-  die() {
-    CardGameEvents.emit("cardDied", {
-      card: this,
-    });
+
+  private changeHealth(delta: number, source?: Card) {
+    this.health += delta;
+    if (this.health > 0 || this.resolvingDeath) return;
+
+    this.resolvingDeath = true;
+    try {
+      for (const effect of this.effects) {
+        effect.beforeDeath?.(this, source);
+      }
+      if (this.health > 0) return;
+
+      this.dead = true;
+      this.health = 0;
+      CardGameEvents.emit("cardDied", { card: this, source });
+    } finally {
+      this.resolvingDeath = false;
+    }
   }
   attackStart(context: IEffectContext) {
     this.effects.forEach((effect) => effect.onAttackStart?.(this, context));
@@ -99,17 +123,22 @@ export class Card implements IDamageable, IAttacker, IHealable {
   getHealth() {
     return this.health <= 0 ? 0 : this.health;
   }
-  heal(amount: number) {
-    this.health += amount;
+  heal(amount: number, source?: Card, keyword?: Keyword) {
+    if (this.dead) return;
+    this.changeHealth(amount, source);
+    if (this.dead) return;
     CardGameEvents.emit("healed", {
       target: this,
       amount: amount,
+      source,
+      keyword,
     } satisfies IHealEvent);
   }
   getAttack() {
     return this.attack;
   }
   addAttack(value: number) {
+    if (this.dead) return;
     this.attack += value;
     CardGameEvents.emit("attackAdded", {
       target: this,
@@ -122,7 +151,7 @@ export class Card implements IDamageable, IAttacker, IHealable {
     return this.cost ?? 0;
   }
   isDead() {
-    return this.health <= 0;
+    return this.dead;
   }
   getValue() {
     return this.value;

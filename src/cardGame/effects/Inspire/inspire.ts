@@ -30,7 +30,7 @@ export class Inspire implements IEffect {
           if (!card) return;
           this.bufftype === "attack"
             ? card.addAttack(this.amount)
-            : card.heal(this.amount);
+            : card.heal(this.amount, owner);
         });
       } else if (this.targets === "player") {
         if (this.bufftype === "health") context.player.heal(this.amount);
@@ -40,7 +40,7 @@ export class Inspire implements IEffect {
         const card = boardCards[random];
         this.bufftype === "attack"
           ? card?.addAttack(this.amount)
-          : card?.heal(this.amount);
+          : card?.heal(this.amount, owner);
       }
     } else {
       const boardCards = context.board.getCardViews().map((s) => s?.getCard());
@@ -48,7 +48,7 @@ export class Inspire implements IEffect {
         if (!card) return;
         this.bufftype === "attack"
           ? card.addAttack(this.amount)
-          : card.heal(this.amount);
+          : card.heal(this.amount, owner);
       });
     }
     CardGameEvents.emit("effectTriggered", {

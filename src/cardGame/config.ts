@@ -2,12 +2,14 @@ export const config = {
   cardWidth: 150,
   cardHeight: 225,
   boardPadding: 50,
+  shopSlots: 5,
   DEPTH: {
     BOARD: 0,
     CARD: 10,
   },
   player: {
     life: 30,
+    hudBottom: 92,
   },
   text: {
     textBaseStyle: {

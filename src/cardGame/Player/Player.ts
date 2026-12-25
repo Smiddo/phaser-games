@@ -6,14 +6,13 @@ import { IHealable } from "../combat/Healable";
 import { PlayerView } from "./PlayerView";
 import { Card } from "../Card";
 import { IHealEvent } from "../combat/events";
+import type { Keyword } from "../effects/effect";
 
 export class Player implements IDamageable, IHealable {
   private resource: number;
   private health: number;
   private name: string;
   private board: Board;
-  private currentCardViews: CardView[] = [];
-  private cardViewGraveyard: CardView[] = [];
   private view: PlayerView;
   private tier: number;
 
@@ -34,7 +33,6 @@ export class Player implements IDamageable, IHealable {
     this.resource = resource;
     this.name = name;
     this.board = board;
-    this.board.setOwner(this);
     this.view = new PlayerView(this, scene);
     this.tier = 1;
   }
@@ -49,29 +47,12 @@ export class Player implements IDamageable, IHealable {
   getLife() {
     return this.health;
   }
+
+  getHealthPosition() {
+    return this.view.getHealthPosition();
+  }
   addLife(value: number) {
     this.health += value;
-  }
-
-  private addCardView(view: CardView) {
-    this.currentCardViews.push(view);
-  }
-  private removeCardView(view: CardView) {
-    if (this.currentCardViews.includes(view)) {
-      this.cardViewGraveyard.push(view);
-      this.currentCardViews = this.currentCardViews.filter((v) => v !== view);
-    }
-  }
-  buyCard(card: CardView) {
-    CardGameEvents.emit("cardBought", card.getCard());
-    this.addCardView(card);
-    this.addResource(-card.getCard().getCost());
-    card.update();
-  }
-  sellCard(card: CardView) {
-    this.removeCardView(card);
-    this.addResource(card.getCard().getValue());
-    card.update();
   }
 
   canBuyCard(card: CardView) {
@@ -79,7 +60,7 @@ export class Player implements IDamageable, IHealable {
   }
 
   holdsCard(card: Card): boolean {
-    return this.getCardViews().some((view) => view?.getCard() === card);
+    return this.getCardViews().some((view) => view.getCard() === card);
   }
 
   isDead() {
@@ -97,23 +78,31 @@ export class Player implements IDamageable, IHealable {
   }
 
   getCardViews() {
-    return this.board.getCardViews();
+    return this.board.getCardViews().filter((view) => !view.getCard().isDead());
   }
   getBoard() {
     return this.board;
   }
   takeDamage(value: number): void {
+    if (this.isDead()) return;
     this.addLife(-value);
     this.view.updateHealthDisplay();
     if (this.getLife() <= 0) {
       CardGameEvents.emit("gameOver", true);
     }
   }
-  heal(value: number): void {
+  heal(value: number, source?: Card, keyword?: Keyword): void {
+    if (this.isDead()) return;
+    if (value < 0) {
+      this.takeDamage(-value);
+      return;
+    }
     this.addLife(value);
     CardGameEvents.emit("healed", {
       target: this,
       amount: value,
+      source,
+      keyword,
     } satisfies IHealEvent);
     this.view.updateHealthDisplay();
   }

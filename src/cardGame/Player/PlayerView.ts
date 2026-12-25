@@ -17,10 +17,11 @@ export class PlayerView {
   createPlayerDisplay(scene: CardGameScene) {
     const container = scene.add.container(0, 0);
     const health = this.createHealthDisplay(scene).setPosition(0, 0);
-    const resource = this.createResourceDisplay(scene).setPosition(100, 15);
+    const resource = this.createResourceDisplay(scene).setPosition(74, 9);
     container
       .add([health, resource])
-      .setPosition(config.boardPadding, scene.game.canvas.height / 2 - 75);
+      .setPosition(config.boardPadding, scene.game.canvas.height - config.player.hudBottom)
+      .setScale(0.72);
   }
 
   createResourceDisplay(scene: CardGameScene) {
@@ -59,8 +60,8 @@ export class PlayerView {
 
     const maskShape = scene.make
       .graphics()
-      .setPosition(0, 0)
-      .setPosition(config.boardPadding, scene.game.canvas.height / 2 - 75);
+      .setPosition(config.boardPadding, scene.game.canvas.height - config.player.hudBottom)
+      .setScale(0.72);
     const points = path.getPoints(64);
     maskShape.fillStyle(0xffffff);
     maskShape.fillPoints(points, true);
@@ -90,6 +91,10 @@ export class PlayerView {
     const missingHealthPercent = 1 - this.player.getLife() / config.player.life;
     const offset = 75 * missingHealthPercent;
     this.healthBar.setY(15 + offset);
+  }
+
+  getHealthPosition() {
+    return this.healthText.getWorldPoint();
   }
 
   updateResourceDisplay(value: number) {

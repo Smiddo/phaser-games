@@ -1,6 +1,6 @@
 import { Card } from "../Card";
-import { IEffect, Keyword } from "../effects/effect";
-import { ShopBuffDebuff } from "../Shop/ShopBuffsDebuffs";
+import { Keyword } from "../effects/effect";
+import type { Phase } from "../Game/Game";
 import { IAttacker, IDamageable } from "./Damageable";
 import { IHealable } from "./Healable";
 
@@ -23,6 +23,8 @@ export interface IAttackAddedEvent {
 export interface IHealEvent {
   target: IHealable;
   amount: number;
+  source?: Card;
+  keyword?: Keyword;
 }
 
 interface IBuffShopEvent {
@@ -42,12 +44,11 @@ type EventsMap = {
   cardDied: IDieEvent;
   attackAdded: IAttackAddedEvent;
   takeDamage: IAttackEvent;
-  phaseChanged: string;
+  phaseChanged: Phase;
   cardHovered: Card;
   cardHoverOut: void;
   buffShop: IBuffShopEvent;
   effectTriggered: IEffectTriggerEvent;
-  cardBought: Card;
   gameOver: boolean;
 };
 
