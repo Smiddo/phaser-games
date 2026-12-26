@@ -39,6 +39,22 @@ Motivation gewährt die Lebenspunkte beim Angriffsstart. Der goldene Schweif
 zeigt danach die Verbindung von der auslösenden Karte zum tatsächlichen Ziel.
 Der Lichtimpuls und die Lebensanzeige am Ziel laufen parallel zum Kampf.
 
+## Inferno und Keyword Journal
+
+Queen Cinder hat 9 Angriff, 21 Leben und Inferno. Sie nimmt pro Treffer
+höchstens 4 Schaden. Nach jedem eigenen Angriff, den sie überlebt, erhalten
+alle anderen gegnerischen Minions 3 Schaden. Bei einem Angriff auf den Spieler
+betrifft der Zusatzschaden alle seine Minions. Bei einem Gegentreffer allein
+wird die Aura nicht ausgelöst. Die Aura und das Schadenslimit erhöhen die
+Keyword-Auslösungszähler nicht. So bleibt ihre Wirkung auf später skalierende
+Gegner wie in der getesteten Variante.
+Auf jedem von der Aura getroffenen Minion steigen kurz Feuerpartikel auf, auch
+wenn das Minion dabei stirbt.
+
+Der Button `Keyword Journal` oberhalb des Spielfelds öffnet das Glossar und
+pausiert die Partie bis zum Schließen. Die konkreten Zahlen und Ziele der
+einzelnen Karte stehen weiterhin in ihrer Hover-Beschreibung.
+
 ## Handel und Statistik
 
 Zum Kaufen wird eine Shop-Karte auf einen freien eigenen Slot gezogen. Zum

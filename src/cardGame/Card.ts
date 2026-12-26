@@ -70,11 +70,15 @@ export class Card implements IDamageable, IAttacker, IHealable {
   }
   takeDamage(amount: number, source: IAttacker) {
     if (this.dead) return;
-    this.changeHealth(-amount, source instanceof Card ? source : undefined);
+    const damage = this.effects.reduce(
+      (value, effect) => effect.modifyIncomingDamage?.(value) ?? value,
+      amount,
+    );
+    this.changeHealth(-damage, source instanceof Card ? source : undefined);
     CardGameEvents.emit("takeDamage", {
       source: source,
       target: this,
-      amount: amount,
+      amount: damage,
       killingBlow: this.dead,
     });
   }

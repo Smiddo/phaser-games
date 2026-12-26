@@ -42,6 +42,7 @@ type EventsMap = {
   healed: IHealEvent;
   gameMessage: string;
   cardDied: IDieEvent;
+  cardBurned: Card;
   attackAdded: IAttackAddedEvent;
   takeDamage: IAttackEvent;
   phaseChanged: Phase;

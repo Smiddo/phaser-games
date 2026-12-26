@@ -14,18 +14,10 @@ import { GameStatistics } from "../Game/GameStatistics";
 import { EmpoweredGainPerKeywordTriggered } from "./Empowered/gainPerKeywordTriggered";
 import { Inspire, targetBoard } from "./Inspire/inspire";
 import { Cleave, CleaveTarget } from "./Motivation/cleave";
+import { Inferno } from "./Inferno/inferno";
+import type { Keyword } from "./keywords";
 
-const keywords = [
-  "Frenzy",
-  "Empowered",
-  "Vendetta",
-  "Motivation",
-  "Endurance",
-  "Inspire",
-  "Cleave",
-  "Any",
-] as const;
-export type Keyword = (typeof keywords)[number];
+export type { Keyword } from "./keywords";
 
 const healTargets = ["player", "targetAlly", "self"] as const;
 export type HealTarget = (typeof healTargets)[number];
@@ -34,6 +26,7 @@ export type buffType = "attack" | "health";
 
 export interface IEffectContext {
   board: Board;
+  enemyBoard: Board;
   shopBoard: Board;
   player: Player;
   shopBuffs: ShopBuffDebuff;
@@ -43,6 +36,7 @@ export interface IEffectContext {
 export interface IEffect {
   getDescription(): string;
   getKeyword(): Keyword;
+  modifyIncomingDamage?(amount: number): number;
   beforeAttack?(
     owner: Card,
     target: IDamageable | IHealable,
@@ -64,6 +58,7 @@ export type EffectDefinition =
   | { type: "frenzyGain"; value: number; buffType: buffType }
   | { type: "healAlly"; healValue: number; target: HealTarget }
   | { type: "cleave"; targets: CleaveTarget }
+  | { type: "inferno"; damageCap: number; burnDamage: number }
   //Vendetta
   | {
       type: "vendettaBuffAlly";
@@ -121,6 +116,8 @@ export function createEffect(definition: EffectDefinition): IEffect {
       );
     case "cleave":
       return new Cleave(definition.targets);
+    case "inferno":
+      return new Inferno(definition.damageCap, definition.burnDamage);
   }
 }
 

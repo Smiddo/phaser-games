@@ -20,7 +20,7 @@ class DisplayObject {
 
 for (const method of [
   "add", "beginPath", "createGeometryMask", "destroy", "disableInteractive",
-  "fillPoints", "fillStyle", "lineStyle", "on", "removeAll", "setAlpha",
+  "fillPoints", "fillStyle", "lineStyle", "on", "once", "removeAll", "setAlpha",
   "setData", "setDepth", "setFillStyle", "setInteractive", "setMask", "setOrigin",
   "setRounded", "setScale", "setStrokeStyle", "setVisible", "setY", "startFollow",
 ]) {

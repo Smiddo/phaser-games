@@ -1,0 +1,72 @@
+.card-game-journal-button,
+.card-game-journal button {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #8a628d;
+  border-radius: 0.45rem;
+  background: #282131;
+  color: #fbf3ff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.card-game-journal-button {
+  margin-bottom: 0.6rem;
+}
+
+.card-game-journal-button:hover,
+.card-game-journal button:hover {
+  background: #46344b;
+}
+
+.card-game-journal-button:focus-visible,
+.card-game-journal button:focus-visible {
+  outline: 2px solid #e8adf0;
+  outline-offset: 3px;
+}
+
+.card-game-journal {
+  width: min(41rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid #8a628d;
+  border-radius: 0.85rem;
+  background: #1d2433;
+  color: #f5f7fa;
+  box-shadow: 0 1.2rem 4rem #08090ec9;
+}
+
+.card-game-journal::backdrop {
+  background: #0c0f19bc;
+}
+
+.card-game-journal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.card-game-journal-header h2 {
+  margin: 0;
+  font-size: clamp(1.2rem, 5vw, 1.55rem);
+}
+
+.card-game-journal-entries {
+  margin: 0.85rem 0 0;
+}
+
+.card-game-journal-entries > div {
+  padding: 0.68rem 0;
+  border-top: 1px solid #3c4254;
+}
+
+.card-game-journal-entries dt {
+  color: #e8b1eb;
+  font-weight: 700;
+}
+
+.card-game-journal-entries dd {
+  margin: 0.2rem 0 0;
+  color: #dce1ed;
+  line-height: 1.4;
+}

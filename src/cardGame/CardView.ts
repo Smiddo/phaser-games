@@ -2,6 +2,7 @@ import { BoardSlot } from "./Board";
 import { Card } from "./Card";
 import { CardGameEvents, CardGameScene } from "./Game/CardGame";
 import { config } from "./config";
+import { animateInferno } from "./effects/Inferno/animation";
 
 export class CardView {
   private card: Card;
@@ -122,6 +123,10 @@ export class CardView {
         this.damageOverlay.setVisible(false);
       },
     });
+  }
+
+  animateBurn() {
+    animateInferno(this.scene, this.cardContainer, this.width, this.height);
   }
 
   animateAttack(

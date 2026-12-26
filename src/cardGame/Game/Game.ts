@@ -53,6 +53,7 @@ export class Game {
     this.statistics = new GameStatistics();
     this.context = {
       board: this.player.getBoard(),
+      enemyBoard: this.enemy,
       shopBoard: this.shop,
       player,
       shopBuffs: this.shopBuffs,
@@ -380,6 +381,9 @@ export class Game {
       if (!view) return;
       view.animateDamage();
       view.update();
+    });
+    CardGameEvents.on("cardBurned", (card) => {
+      if (this.phase === "fight") this.findCardView(card)?.animateBurn();
     });
     CardGameEvents.on("gameMessage", (e) => {
       this.message.throwErrorText(e);

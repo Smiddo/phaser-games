@@ -65,6 +65,7 @@ function place(slot, card) {
     destroy() { this.destroyed = true; },
     setDraggable() {},
     animateDamage() {},
+    animateBurn() {},
     animateHealed() {},
     stopAttack() {},
     async animateAttack(position, start, impact) {
@@ -104,7 +105,7 @@ function run({ life = 30, gold = 4, phase = "shop" } = {}) {
   const game = Object.assign(Object.create(Game.prototype), {
     phase, player, shop, enemy, scene, statistics, shopBuffs,
     round: 1,
-    context: { board: playerBoard, shopBoard: shop, player, statistics, shopBuffs },
+    context: { board: playerBoard, enemyBoard: enemy, shopBoard: shop, player, statistics, shopBuffs },
     message: { hide() {}, throwErrorText() {} },
     endShopButton: ui, rerollButton: ui, sellZone: ui, sellLabel: ui,
     rerollLabel: { setAlpha() {} },
@@ -354,4 +355,65 @@ test("the terminal simulation is reproducible and separates round limits from lo
     assert.ok(profile.cards.some((card) => card.bought > 0));
     assert.ok(profile.cards.every((card) => card.bought <= card.offered));
   }
+});
+
+test("Queen Cinder caps each hit and only burns other minions after her own attacks", () => {
+  const { game, player, playerBoard, enemy, statistics } = run({ life: 25, phase: "fight" });
+  const queen = createEnemy("queen_cinder");
+  assert.equal(queen.getHealth(), 21);
+  assert.equal(queen.getAttack(), 9);
+  assert.equal(queen.getDescription(), "Inferno");
+  place(enemy.slots[0], queen);
+  const primary = unit("Primary", 9, 20);
+  const ally = unit("Ally", 0, 10);
+  const doomed = unit("Doomed", 0, 3);
+  const visuals = [];
+  for (const [index, card] of [[0, primary], [2, ally], [4, doomed]]) {
+    const slot = playerBoard.slots[index];
+    const view = place(slot, card);
+    view.animateBurn = () => {
+      assert.equal(slot.getCardView(), view);
+      assert.equal(card.isDead(), false);
+      visuals.push(card);
+    };
+  }
+  const damage = [];
+  CardGameEvents.on("takeDamage", (event) => damage.push([event.target, event.amount]));
+
+  primary.attackTarget(queen, game.context);
+  assert.deepEqual(damage, [[queen, 4], [primary, 9]]);
+  assert.equal(queen.getHealth(), 17);
+  assert.equal(ally.getHealth(), 10);
+  assert.equal(doomed.getHealth(), 3);
+  assert.deepEqual(visuals, []);
+
+  damage.length = 0;
+  queen.attackTarget(primary, game.context);
+  assert.deepEqual(damage, [[primary, 9], [queen, 4], [ally, 3], [doomed, 3]]);
+  assert.equal(primary.getHealth(), 2);
+  assert.equal(queen.getHealth(), 13);
+  assert.equal(playerBoard.slots[4].getCardView(), undefined);
+  assert.deepEqual(visuals, [ally, doomed]);
+
+  queen.attackTarget(player, game.context);
+  assert.equal(player.getLife(), 16);
+  assert.equal(primary.isDead(), true);
+  assert.equal(ally.getHealth(), 4);
+  assert.deepEqual(visuals, [ally, doomed, primary, ally]);
+  assert.equal(statistics.getKeywordTriggers("Inferno"), 0);
+});
+
+test("Inferno stops with Queen Cinder's death or lethal damage to the player", () => {
+  const { game, player, playerBoard } = run({ life: 9 });
+  const ally = unit("Ally", 1, 10);
+  place(playerBoard.slots[0], ally);
+  const queen = createEnemy("queen_cinder");
+  queen.heal(-17);
+  queen.attackTarget(unit("Defender", 4, 20), game.context);
+  assert.equal(queen.isDead(), true);
+  assert.equal(ally.getHealth(), 10);
+
+  createEnemy("queen_cinder").attackTarget(player, game.context);
+  assert.equal(player.isDead(), true);
+  assert.equal(ally.getHealth(), 10);
 });
